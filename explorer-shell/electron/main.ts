@@ -105,7 +105,7 @@ async function start(): Promise<void> {
     mainWindow = null;
   });
 
-  if (app.isPackaged) {
+  if (app.isPackaged || process.env.WORKSPACE_TABS_TEST_DIST === "1") {
     await mainWindow.loadFile(join(__dirname, "..", "dist", "index.html"));
   } else {
     await mainWindow.loadURL("http://127.0.0.1:1420");
@@ -124,7 +124,7 @@ function createWindow(width: number, height: number): BrowserWindow {
     minWidth: 640,
     minHeight: 560,
     show: false,
-    webPreferences: secureWebPreferences(join(__dirname, "preload.cjs")),
+    webPreferences: secureWebPreferences(join(__dirname, "preload.js")),
   });
 
   window.once("ready-to-show", () => window.show());

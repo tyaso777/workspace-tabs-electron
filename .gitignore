@@ -14,6 +14,8 @@
 # Frontend dependencies and build output
 **/node_modules/
 **/dist/
+**/electron-dist/
+**/release/
 
 # Local settings, logs, and databases
 *.local

@@ -25,13 +25,13 @@ as regression tests.
 - [x] Only the allow-listed preload API is exposed to the renderer.
 - [x] Renderer commands are dispatched to the workspace service.
 - [x] Directory selection, opening files/folders/URLs, and previews are validated.
-- [ ] Folder changes are forwarded to the renderer and obsolete watchers are closed.
+- [x] Folder changes are forwarded to the renderer and obsolete watchers are closed.
 - [x] External navigation and new windows are blocked; validated HTTP(S) URLs use the OS.
 
 ## Packaging
 
-- [ ] Renderer unit tests pass.
-- [ ] Electron main/preload TypeScript builds.
-- [ ] Production renderer builds.
+- [x] Renderer and Electron unit tests pass.
+- [x] Electron main/preload TypeScript builds.
+- [x] Production renderer builds.
 - [ ] A Windows x64 portable EXE is produced.
-- [ ] The packaged application starts and exposes its main window.
+- [x] The Electron application starts, persists state, and exposes its main window.
