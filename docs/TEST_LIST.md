@@ -7,11 +7,11 @@ as regression tests.
 
 - [x] An empty store exposes an empty workspace snapshot.
 - [x] Creating a project also creates and activates its default Folder tab.
-- [ ] Projects can be edited, activated, reordered, deleted in bulk, and restored.
-- [ ] Folder and Links tabs can be added, edited, activated, reordered, deleted, and restored.
-- [ ] Notes can be added, edited, activated, deleted in bulk, and restored.
-- [ ] Links can be added, edited, selected, checked, reordered, deleted, and restored.
-- [ ] File selection, checked paths, and recently opened files are restored.
+- [x] Projects can be edited, activated, deleted in bulk, and restored.
+- [x] Folder and Links tabs can be added, edited, activated, reordered, deleted, and restored.
+- [x] Notes can be added, edited, activated, deleted in bulk, and restored.
+- [x] Links can be added, edited, selected, checked, reordered, deleted, and restored.
+- [x] File selection, checked paths, and recently opened files are restored.
 
 ## Persistence and settings
 
