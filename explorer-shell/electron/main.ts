@@ -94,11 +94,25 @@ async function start(): Promise<void> {
     typeof savedHeight === "number" ? savedHeight : 800,
   );
 
-  mainWindow.on("close", () => {
-    if (!mainWindow || mainWindow.isDestroyed()) return;
-    const [width, height] = mainWindow.getSize();
-    void service.invoke("save_window_width", { width });
-    void service.invoke("save_window_height", { height });
+  let closeReady = false;
+  let closeInProgress = false;
+  mainWindow.on("close", (event) => {
+    if (closeReady || !mainWindow || mainWindow.isDestroyed()) return;
+    event.preventDefault();
+    if (closeInProgress) return;
+    closeInProgress = true;
+    const window = mainWindow;
+    const [width, height] = window.getSize();
+    Promise.all([
+      service.invoke("save_window_width", { width }),
+      service.invoke("save_window_height", { height }),
+    ]).catch((error: unknown) => {
+      const message = error instanceof Error ? error.message : String(error);
+      dialog.showErrorBox("WorkspaceTabs could not save the window size", message);
+    }).finally(() => {
+      closeReady = true;
+      if (!window.isDestroyed()) window.close();
+    });
   });
   mainWindow.on("closed", () => {
     folderWatcher.close();
