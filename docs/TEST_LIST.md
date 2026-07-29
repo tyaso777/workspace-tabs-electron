@@ -19,6 +19,8 @@ as regression tests.
 - [x] Corrupt state is rejected without overwriting the source file.
 - [x] Portable mode stores data beside the executable.
 - [x] AppData mode stores data below Electron's user-data directory.
+- [x] A portable configuration can select an absolute or relative custom data directory.
+- [x] Invalid custom storage configuration fails without silently changing location.
 
 ## Electron boundary
 

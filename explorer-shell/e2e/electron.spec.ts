@@ -1,5 +1,5 @@
 import { expect, test, _electron as electron, type ElectronApplication } from "@playwright/test";
-import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -45,6 +45,31 @@ test("lists, previews, and watches a folder through Electron IPC", async () => {
   await writeFile(join(fixture, "gamma.txt"), "Created outside the renderer", "utf8");
   await expect(page.locator(".file-row").filter({ hasText: "gamma.txt" })).toBeVisible();
   await application.close();
+});
+
+test("stores workspace data in the configured custom directory", async () => {
+  const portableDirectory = await mkdtemp(join(tmpdir(), "workspace-tabs-custom-e2e-"));
+  const customDirectory = join(portableDirectory, "oa-data");
+  await writeFile(
+    join(portableDirectory, "workspace-tabs.config.json"),
+    JSON.stringify({ dataDirectory: customDirectory }),
+    "utf8",
+  );
+  const application = await launch(portableDirectory);
+  const page = await application.firstWindow();
+
+  await expect(page.locator("#storage-mode")).toContainText("Custom");
+  await expect(page.locator("#storage-path")).toHaveText(
+    join(customDirectory, "workspace.json"),
+  );
+  await page.locator("#project-name").fill("Custom Storage Project");
+  await page.getByRole("button", { name: "Add Project" }).click();
+  await application.close();
+
+  const persisted = JSON.parse(
+    await readFile(join(customDirectory, "workspace.json"), "utf8"),
+  ) as { workspace: { projects: Array<{ name: string }> } };
+  expect(persisted.workspace.projects[0].name).toBe("Custom Storage Project");
 });
 
 test("starts the packaged Windows application", async () => {

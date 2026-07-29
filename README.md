@@ -84,6 +84,45 @@ WorkspaceTabs/
 
 開発実行ではElectronの`userData`フォルダへ`workspace.json`を保存します。
 
+### 任意の保存先
+
+portable EXEと同じフォルダに`workspace-tabs.config.json`を作成すると、
+任意のフォルダへ保存できます。
+
+```json
+{
+  "dataDirectory": "D:\\WorkspaceTabsData"
+}
+```
+
+相対パスはportable EXEのフォルダを基準に解決します。
+
+```json
+{
+  "dataDirectory": "..\\SharedWorkspaceTabsData"
+}
+```
+
+設定後の構成例:
+
+```text
+C:\Apps\WorkspaceTabs\
+  workspace-tabs-electron-0.1.0-portable.exe
+  workspace-tabs.config.json
+
+D:\WorkspaceTabsData\
+  workspace.json
+```
+
+画面左下のStorage表示が`Custom`になり、実際の`workspace.json`パスが表示されます。
+設定ファイルが不正な場合は、別の保存先へ黙ってフォールバックせず起動エラーにします。
+
+既存データを移す場合は、アプリを終了してから既存の`workspace.json`を指定先へコピーし、
+その後で設定ファイルを作成してください。データは自動移動されません。
+
+ネットワーク共有もWindowsから通常のフォルダとしてアクセスできれば指定できますが、
+複数ユーザー・複数PCからの同時書き込みには対応していません。
+
 元のTauri版が使用するSQLiteとの互換性はありません。SQLiteを読み込んだり自動移行したり
 する機能もありません。
 
