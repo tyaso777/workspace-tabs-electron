@@ -76,6 +76,12 @@ test("starts the packaged Windows application", async () => {
   const executablePath = process.env.WORKSPACE_TABS_PACKAGED_EXE;
   test.skip(!executablePath, "Run after npm run dist with WORKSPACE_TABS_PACKAGED_EXE set.");
   const portableDirectory = await mkdtemp(join(tmpdir(), "workspace-tabs-packaged-e2e-"));
+  const customDirectory = join(portableDirectory, "packaged-custom-data");
+  await writeFile(
+    join(portableDirectory, "workspace-tabs.config.json"),
+    JSON.stringify({ dataDirectory: customDirectory }),
+    "utf8",
+  );
   const application = await electron.launch({
     executablePath,
     env: {
@@ -86,7 +92,10 @@ test("starts the packaged Windows application", async () => {
   const page = await application.firstWindow();
 
   await expect(page).toHaveTitle("WorkspaceTabs");
-  await expect(page.locator("#storage-mode")).toContainText("Portable");
+  await expect(page.locator("#storage-mode")).toContainText("Custom");
+  await expect(page.locator("#storage-path")).toHaveText(
+    join(customDirectory, "workspace.json"),
+  );
   await expect(page.getByRole("button", { name: "Add Project" })).toBeVisible();
   await application.close();
 });
