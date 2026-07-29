@@ -47,6 +47,25 @@ test("lists, previews, and watches a folder through Electron IPC", async () => {
   await application.close();
 });
 
+test("starts the packaged Windows application", async () => {
+  const executablePath = process.env.WORKSPACE_TABS_PACKAGED_EXE;
+  test.skip(!executablePath, "Run after npm run dist with WORKSPACE_TABS_PACKAGED_EXE set.");
+  const portableDirectory = await mkdtemp(join(tmpdir(), "workspace-tabs-packaged-e2e-"));
+  const application = await electron.launch({
+    executablePath,
+    env: {
+      ...process.env,
+      PORTABLE_EXECUTABLE_DIR: portableDirectory,
+    },
+  });
+  const page = await application.firstWindow();
+
+  await expect(page).toHaveTitle("WorkspaceTabs");
+  await expect(page.locator("#storage-mode")).toContainText("Portable");
+  await expect(page.getByRole("button", { name: "Add Project" })).toBeVisible();
+  await application.close();
+});
+
 function launch(portableDirectory: string): Promise<ElectronApplication> {
   return electron.launch({
     args: ["."],

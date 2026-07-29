@@ -2,6 +2,8 @@
   "name": "workspace-tabs-electron",
   "private": true,
   "version": "0.1.0",
+  "description": "Portable Windows workspace manager built with Electron",
+  "author": "Atsushi Suzuki",
   "license": "MIT",
   "type": "commonjs",
   "main": "electron-dist/main.js",

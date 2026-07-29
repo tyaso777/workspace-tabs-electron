@@ -33,5 +33,5 @@ as regression tests.
 - [x] Renderer and Electron unit tests pass.
 - [x] Electron main/preload TypeScript builds.
 - [x] Production renderer builds.
-- [ ] A Windows x64 portable EXE is produced.
-- [x] The Electron application starts, persists state, and exposes its main window.
+- [x] A Windows x64 portable EXE is produced.
+- [x] The Electron application and packaged Windows build start and expose the main window.
