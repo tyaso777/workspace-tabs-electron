@@ -15,10 +15,10 @@ as regression tests.
 
 ## Persistence and settings
 
-- [ ] Workspace and UI settings survive a store reload.
-- [ ] Corrupt state is rejected without overwriting the source file.
-- [ ] Portable mode stores data beside the executable.
-- [ ] AppData mode stores data below Electron's user-data directory.
+- [x] Workspace and UI settings survive a repository reload.
+- [x] Corrupt state is rejected without overwriting the source file.
+- [x] Portable mode stores data beside the executable.
+- [x] AppData mode stores data below Electron's user-data directory.
 
 ## Electron boundary
 
