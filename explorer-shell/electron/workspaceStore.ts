@@ -74,12 +74,20 @@ const emptySnapshot = (): WorkspaceSnapshot => ({
 });
 
 export class WorkspaceStore {
-  private state = emptySnapshot();
+  private state: WorkspaceSnapshot;
   private undoState: WorkspaceSnapshot | null = null;
   private nextProjectId = 1;
   private nextTabId = 1;
   private nextNoteId = 1;
   private nextLinkId = 1;
+
+  constructor(initialState: WorkspaceSnapshot = emptySnapshot()) {
+    this.state = structuredClone(initialState);
+    this.state.can_undo = false;
+    this.state.undo_kind = null;
+    this.updateNextIds();
+    this.syncSession();
+  }
 
   snapshot(): WorkspaceSnapshot {
     return structuredClone(this.state);
