@@ -22,11 +22,11 @@ as regression tests.
 
 ## Electron boundary
 
-- [ ] Only the allow-listed preload API is exposed to the renderer.
-- [ ] Renderer commands are dispatched to the workspace service.
-- [ ] Directory selection, opening files/folders/URLs, and previews are validated.
+- [x] Only the allow-listed preload API is exposed to the renderer.
+- [x] Renderer commands are dispatched to the workspace service.
+- [x] Directory selection, opening files/folders/URLs, and previews are validated.
 - [ ] Folder changes are forwarded to the renderer and obsolete watchers are closed.
-- [ ] External navigation and new windows are blocked except for validated HTTP(S) URLs.
+- [x] External navigation and new windows are blocked; validated HTTP(S) URLs use the OS.
 
 ## Packaging
 
