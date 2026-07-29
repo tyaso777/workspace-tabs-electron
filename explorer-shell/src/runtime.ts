@@ -1,4 +1,4 @@
-export type WorkspaceRuntime = "desktop" | "local-web";
+export type WorkspaceRuntime = "desktop";
 export type LocalWebConnectionState = "connected" | "disconnected";
 
 type FolderChangedPayload = { folder_path: string };
@@ -57,14 +57,6 @@ export async function listenFolderChanged<T>(
 ): Promise<() => void> {
   connectionListener?.("connected");
   return bridge().onFolderChanged(listener as (payload: FolderChangedPayload) => void);
-}
-
-export function notifyLocalWebPageClosing(): void {
-  // Electron owns the renderer lifecycle.
-}
-
-export async function localWebHealthAvailable(): Promise<boolean> {
-  return true;
 }
 
 export function closeWorkspaceRuntime(): Promise<void> {

@@ -2,10 +2,16 @@
 
 ## Reporting a vulnerability
 
-Please report vulnerabilities privately through GitHub Security Advisories instead of opening a public issue.
+Please report vulnerabilities privately through GitHub Security Advisories instead
+of opening a public issue.
 
-## Dependency audit notes
+## Electron security boundary
 
-The Desktop dependency graph currently includes `quick-xml 0.39.4` through Tauri's `plist 1.9.0`. RustSec advisories `RUSTSEC-2026-0194` and `RUSTSEC-2026-0195` apply when parsing attacker-controlled XML. WorkspaceTabs does not expose an XML input or XML parsing feature; this dependency is used internally by Tauri. The project will update it when the upstream `plist` constraint permits `quick-xml >= 0.41.0`.
+The renderer runs with context isolation, sandboxing, and without Node.js integration.
+OS and filesystem operations are available only through an allow-listed preload API.
+New renderer windows and renderer-initiated navigation are denied. External URLs are
+accepted only when they are valid HTTP or HTTPS URLs and are opened by the operating
+system rather than inside the application.
 
-Do not treat this reachability assessment as a permanent exception. Dependabot and periodic `cargo audit` runs should be used to detect an upstream fix.
+Dependency audits and Electron updates should be performed regularly. A passing audit
+does not replace review of the IPC allow-list and main-process argument validation.

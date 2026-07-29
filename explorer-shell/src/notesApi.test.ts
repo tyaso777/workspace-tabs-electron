@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createNotesApi } from "./notesApi";
 
 describe("notesApi", () => {
-  it("maps note operations to the Rust command contract", async () => {
+  it("maps note operations to the Electron command contract", async () => {
     const snapshot = { version: 1 };
     const invoke = vi.fn(async () => snapshot);
     const api = createNotesApi(invoke);

@@ -81,11 +81,8 @@ import {
   currentRuntime,
   invoke,
   listenFolderChanged,
-  localWebHealthAvailable,
-  notifyLocalWebPageClosing,
   runtimeCloseCopy,
   runtimeDisplayName,
-  type LocalWebConnectionState,
 } from "./runtime";
 import { TabBarRenderer } from "./tabBarRenderer";
 import { tabWheelScroll } from "./tabWheel";
@@ -215,7 +212,6 @@ let folderRefreshTimer: number | null = null;
 let fileTooltipTimer: number | null = null;
 let copiedLinkId: number | null = null;
 let linkSelectionQueue: Promise<void> = Promise.resolve();
-let runtimeCloseInProgress = false;
 
 const applicationController = new WorkspaceApplicationController<WorkspaceDto>({
   getWorkspace: () => workspace,
@@ -233,10 +229,6 @@ const applicationController = new WorkspaceApplicationController<WorkspaceDto>({
 
 const appShell = element<HTMLElement>("#app-shell");
 const workspacePane = element<HTMLElement>(".workspace-pane");
-const localWebDisconnected = element<HTMLElement>("#local-web-disconnected");
-const localWebDisconnectedTitle = element<HTMLElement>("#local-web-disconnected-title");
-const localWebDisconnectedDetail = element<HTMLElement>("#local-web-disconnected-detail");
-const retryLocalWebButton = element<HTMLButtonElement>("#retry-local-web-button");
 const runtimeCloseButton = element<HTMLButtonElement>("#runtime-close-button");
 const runtimeCloseLabel = element<HTMLElement>("#runtime-close-label");
 const projectForm = element<HTMLFormElement>("#project-form");
@@ -424,7 +416,6 @@ const projectDragController = new ProjectDragController(projectList, {
 function registerWorkspaceEvents() {
   runtimeCloseButton.addEventListener("click", requestRuntimeClose);
   confirmCloseRuntimeButton.addEventListener("click", confirmRuntimeClose);
-  retryLocalWebButton.addEventListener("click", retryLocalWebConnection);
   projectForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     await createProject();
@@ -516,12 +507,9 @@ function registerWorkspaceEvents() {
 }
 
 async function connectWorkspaceEvents() {
-  await listenFolderChanged<FolderChangedPayload>(
-    (payload) => {
-      scheduleFolderRefresh(payload);
-    },
-    setLocalWebConnectionState,
-  );
+  await listenFolderChanged<FolderChangedPayload>((payload) => {
+    scheduleFolderRefresh(payload);
+  });
 }
 
 bootstrapWorkspaceApp({
@@ -539,35 +527,12 @@ bootstrapWorkspaceApp({
     loadProjectCustomOrder,
     loadWorkspace,
   ],
-  pageClosing: currentRuntime() === "local-web" ? notifyLocalWebPageClosing : undefined,
 });
-
-function setLocalWebConnectionState(state: LocalWebConnectionState) {
-  if (currentRuntime() !== "local-web") return;
-  if (runtimeCloseInProgress && state === "disconnected") {
-    showLocalWebClosedState();
-    return;
-  }
-  const disconnected = state === "disconnected";
-  appShell.classList.toggle("is-local-web-disconnected", disconnected);
-  localWebDisconnected.hidden = !disconnected;
-  localWebDisconnected.setAttribute("aria-hidden", String(!disconnected));
-  if (!disconnected) {
-    localWebDisconnectedTitle.textContent = "Local Web disconnected";
-    localWebDisconnectedDetail.textContent =
-      "Restart WorkspaceTabs Local Web, then retry the connection.";
-    retryLocalWebButton.hidden = false;
-    retryLocalWebButton.disabled = false;
-  }
-}
 
 function configureRuntimeCloseButton() {
   const copy = runtimeCloseCopy(currentRuntime());
   runtimeCloseLabel.textContent = copy.buttonLabel;
-  runtimeCloseButton.title =
-    currentRuntime() === "desktop"
-      ? "Close the WorkspaceTabs Desktop window"
-      : "Stop Local Web and disconnect all WorkspaceTabs browser tabs";
+  runtimeCloseButton.title = "Close the WorkspaceTabs Desktop window";
 }
 
 async function requestRuntimeClose() {
@@ -581,41 +546,13 @@ async function requestRuntimeClose() {
 
 async function confirmRuntimeClose() {
   dialogs.close("closeRuntime");
-  const isLocalWeb = currentRuntime() === "local-web";
-  runtimeCloseInProgress = isLocalWeb;
   runtimeCloseButton.disabled = true;
   await runCommand(async () => {
     await closeWorkspaceRuntime();
-    if (isLocalWeb) {
-      showLocalWebClosedState();
-      window.close();
-    }
   });
-  if (isLocalWeb && errorMessage !== null) {
-    runtimeCloseInProgress = false;
+  if (errorMessage !== null) {
     runtimeCloseButton.disabled = false;
   }
-}
-
-function showLocalWebClosedState() {
-  appShell.classList.add("is-local-web-disconnected");
-  localWebDisconnected.hidden = false;
-  localWebDisconnected.setAttribute("aria-hidden", "false");
-  localWebDisconnectedTitle.textContent = "WorkspaceTabs Local Web has closed.";
-  localWebDisconnectedDetail.textContent = "You can close this browser tab.";
-  retryLocalWebButton.hidden = true;
-}
-
-async function retryLocalWebConnection() {
-  retryLocalWebButton.disabled = true;
-  localWebDisconnectedDetail.textContent = "Checking the Local Web connection...";
-  if (await localWebHealthAvailable()) {
-    window.location.reload();
-    return;
-  }
-  localWebDisconnectedDetail.textContent =
-    "Local Web is still unavailable. Restart WorkspaceTabs Local Web, then retry.";
-  retryLocalWebButton.disabled = false;
 }
 
 function handleTabWheel(event: WheelEvent) {

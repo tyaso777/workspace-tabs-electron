@@ -15,7 +15,7 @@
     "dist": "npm run build && electron-builder --win portable --x64",
     "preview": "vite preview",
     "test:ui": "vitest run",
-    "test:e2e": "npm run build && playwright test",
+    "test:e2e": "npm run test:e2e:electron",
     "test:e2e:electron": "npm run build && playwright test --config playwright.electron.config.ts"
   },
   "dependencies": {
@@ -46,7 +46,7 @@
     ],
     "win": {
       "target": "portable",
-      "icon": "src-tauri/icons/icon.ico",
+      "icon": "assets/icon.ico",
       "artifactName": "workspace-tabs-electron-${version}-portable.${ext}"
     }
   }
