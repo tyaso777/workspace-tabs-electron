@@ -45,6 +45,8 @@ const workspaceCommands = new Set([
 ]);
 
 export class WorkspaceApplicationService {
+  private persistenceQueue: Promise<void> = Promise.resolve();
+
   private constructor(
     private readonly repository: JsonStateRepository,
     private readonly location: StorageLocation,
@@ -122,11 +124,15 @@ export class WorkspaceApplicationService {
   }
 
   private persist() {
-    return this.repository.save({
-      version: 1,
-      workspace: this.store.snapshot(),
-      settings: structuredClone(this.settings),
-    });
+    const write = this.persistenceQueue
+      .catch(() => undefined)
+      .then(() => this.repository.save({
+        version: 1,
+        workspace: this.store.snapshot(),
+        settings: structuredClone(this.settings),
+      }));
+    this.persistenceQueue = write;
+    return write;
   }
 }
 
