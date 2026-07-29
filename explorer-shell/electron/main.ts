@@ -15,7 +15,7 @@ import { WorkspaceApplicationService } from "./applicationService";
 import { allowedRendererCommands } from "./preloadBridge";
 import {
   JsonStateRepository,
-  resolveStorageLocation,
+  loadStorageLocation,
 } from "./stateRepository";
 import { secureWebPreferences } from "./securityPolicy";
 import {
@@ -79,7 +79,7 @@ if (!app.requestSingleInstanceLock()) {
 
 async function start(): Promise<void> {
   Menu.setApplicationMenu(null);
-  const location = resolveStorageLocation({
+  const location = await loadStorageLocation({
     portableExecutableDirectory: process.env.PORTABLE_EXECUTABLE_DIR,
     userDataDirectory: app.getPath("userData"),
   });

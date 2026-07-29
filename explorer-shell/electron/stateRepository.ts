@@ -1,5 +1,5 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 import type { WorkspaceSnapshot } from "./workspaceStore";
 
@@ -20,14 +20,23 @@ export type PersistedApplicationState = {
 };
 
 export type StorageLocation = {
-  mode: "portable" | "appdata";
+  mode: "portable" | "appdata" | "custom";
   filePath: string;
 };
 
-export function resolveStorageLocation(options: {
+type StorageLocationOptions = {
   portableExecutableDirectory?: string;
   userDataDirectory: string;
-}): StorageLocation {
+  dataDirectory?: string;
+};
+
+export function resolveStorageLocation(options: StorageLocationOptions): StorageLocation {
+  if (options.dataDirectory) {
+    return {
+      mode: "custom",
+      filePath: join(options.dataDirectory, "workspace.json"),
+    };
+  }
   if (options.portableExecutableDirectory) {
     return {
       mode: "portable",
@@ -42,6 +51,51 @@ export function resolveStorageLocation(options: {
     mode: "appdata",
     filePath: join(options.userDataDirectory, "workspace.json"),
   };
+}
+
+export async function loadStorageLocation(
+  options: Omit<StorageLocationOptions, "dataDirectory">,
+): Promise<StorageLocation> {
+  if (!options.portableExecutableDirectory) {
+    return resolveStorageLocation(options);
+  }
+
+  const configPath = join(
+    options.portableExecutableDirectory,
+    "workspace-tabs.config.json",
+  );
+  let source: string;
+  try {
+    source = await readFile(configPath, "utf8");
+  } catch (error) {
+    if (isNodeError(error) && error.code === "ENOENT") {
+      return resolveStorageLocation(options);
+    }
+    throw error;
+  }
+
+  let config: unknown;
+  try {
+    config = JSON.parse(source);
+  } catch (error) {
+    throw new Error(`invalid storage configuration at '${configPath}'`, {
+      cause: error,
+    });
+  }
+  if (
+    !isRecord(config)
+    || typeof config.dataDirectory !== "string"
+    || config.dataDirectory.trim() === ""
+  ) {
+    throw new Error("dataDirectory must be a non-empty string");
+  }
+  return resolveStorageLocation({
+    ...options,
+    dataDirectory: resolve(
+      options.portableExecutableDirectory,
+      config.dataDirectory.trim(),
+    ),
+  });
 }
 
 export class JsonStateRepository {

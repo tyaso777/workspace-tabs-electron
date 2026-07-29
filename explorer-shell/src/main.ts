@@ -179,7 +179,7 @@ type PreviewDto = {
 };
 
 type StorageInfoDto = {
-  mode: "appdata" | "portable";
+  mode: "appdata" | "portable" | "custom";
   database_path: string;
 };
 
@@ -573,7 +573,11 @@ function handleTabWheel(event: WheelEvent) {
 async function loadStorageInfo() {
   try {
     const info = await invoke<StorageInfoDto>("storage_info");
-    const mode = info.mode === "portable" ? "Portable" : "AppData";
+    const mode = info.mode === "custom"
+      ? "Custom"
+      : info.mode === "portable"
+        ? "Portable"
+        : "AppData";
     storageMode.textContent = `Runtime: ${runtimeDisplayName(currentRuntime())} | Storage: ${mode}`;
     storagePath.textContent = info.database_path;
     storagePath.title = info.database_path;

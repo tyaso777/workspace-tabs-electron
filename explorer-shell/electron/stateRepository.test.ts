@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   JsonStateRepository,
+  loadStorageLocation,
   resolveStorageLocation,
   type PersistedApplicationState,
 } from "./stateRepository";
@@ -32,6 +33,56 @@ describe("resolveStorageLocation", () => {
       mode: "appdata",
       filePath: "C:\\Users\\me\\AppData\\WorkspaceTabs\\workspace.json",
     });
+  });
+
+  it("uses an explicitly configured data directory", () => {
+    expect(
+      resolveStorageLocation({
+        portableExecutableDirectory: "C:\\Apps\\WorkspaceTabs",
+        userDataDirectory: "C:\\Users\\me\\AppData\\WorkspaceTabs",
+        dataDirectory: "D:\\OA\\WorkspaceTabsData",
+      }),
+    ).toEqual({
+      mode: "custom",
+      filePath: "D:\\OA\\WorkspaceTabsData\\workspace.json",
+    });
+  });
+});
+
+describe("loadStorageLocation", () => {
+  it("loads a relative data directory from the portable configuration", async () => {
+    const executableDirectory = await mkdtemp(join(tmpdir(), "workspace-tabs-config-"));
+    await writeFile(
+      join(executableDirectory, "workspace-tabs.config.json"),
+      JSON.stringify({ dataDirectory: "..\\shared-data" }),
+      "utf8",
+    );
+
+    await expect(
+      loadStorageLocation({
+        portableExecutableDirectory: executableDirectory,
+        userDataDirectory: join(executableDirectory, "appdata"),
+      }),
+    ).resolves.toEqual({
+      mode: "custom",
+      filePath: join(executableDirectory, "..", "shared-data", "workspace.json"),
+    });
+  });
+
+  it("rejects an invalid configuration instead of silently using another location", async () => {
+    const executableDirectory = await mkdtemp(join(tmpdir(), "workspace-tabs-config-"));
+    await writeFile(
+      join(executableDirectory, "workspace-tabs.config.json"),
+      JSON.stringify({ dataDirectory: "" }),
+      "utf8",
+    );
+
+    await expect(
+      loadStorageLocation({
+        portableExecutableDirectory: executableDirectory,
+        userDataDirectory: join(executableDirectory, "appdata"),
+      }),
+    ).rejects.toThrow("dataDirectory must be a non-empty string");
   });
 });
 
